@@ -3,6 +3,7 @@ import '../models/listing.dart';
 import '../services/listing_service.dart';
 import '../widgets/listing_card.dart';
 import '../theme/app_theme.dart';
+import 'listing_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -62,8 +63,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     childAspectRatio: 0.75,
                   ),
                   itemCount: listings.length,
-                  itemBuilder: (context, i) =>
-                      ListingCard(listing: listings[i]),
+                  itemBuilder: (context, i) => ListingCard(
+                    listing: listings[i],
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ListingDetailsScreen(listing: listings[i]),
+                      ),
+                    ),
+                  ),
                 );
               },
             ),

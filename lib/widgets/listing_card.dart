@@ -1,31 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/listing.dart';
 import '../theme/app_theme.dart';
+import 'category_icon.dart';
 
 class ListingCard extends StatelessWidget {
   final Listing listing;
   final VoidCallback? onTap;
 
   const ListingCard({super.key, required this.listing, this.onTap});
-
-  IconData get _icon {
-    switch (listing.category) {
-      case 'Telefoni':
-        return Icons.smartphone;
-      case 'Slušalice':
-        return Icons.headphones;
-      case 'Patike':
-        return Icons.directions_run;
-      case 'Lopte':
-        return Icons.sports_soccer;
-      case 'Laptopovi':
-        return Icons.laptop_mac;
-      case 'Satovi':
-        return Icons.watch;
-      default:
-        return Icons.devices_other;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +22,8 @@ class ListingCard extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 color: AppColors.background,
-                child: Icon(_icon, size: 56, color: AppColors.accent),
+                child: Icon(categoryIcon(listing.category),
+                    size: 56, color: AppColors.accent),
               ),
             ),
             Padding(
