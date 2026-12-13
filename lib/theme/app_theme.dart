@@ -27,5 +27,24 @@ class AppTheme {
           foregroundColor: Colors.black,
         ),
         cardTheme: const CardThemeData(color: AppColors.surface),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: AppColors.surface,
+          indicatorColor: AppColors.accent,
+          iconTheme: WidgetStateProperty.resolveWith(
+            (states) => IconThemeData(
+              color: states.contains(WidgetState.selected)
+                  ? Colors.black
+                  : AppColors.text,
+            ),
+          ),
+          labelTextStyle: WidgetStateProperty.resolveWith(
+            (states) => TextStyle(
+              color: states.contains(WidgetState.selected)
+                  ? AppColors.accent
+                  : AppColors.text,
+              fontSize: 12,
+            ),
+          ),
+        ),
       );
 }
