@@ -38,4 +38,10 @@ class ListingsProvider extends ChangeNotifier {
     _items = [created, ..._items];
     notifyListeners();
   }
+
+  Future<void> removeListing(int id) async {
+    await _service.deleteListing(id);
+    _items = _items.where((e) => e.id != id).toList();
+    notifyListeners();
+  }
 }

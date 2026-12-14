@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../theme/app_theme.dart';
+import 'admin_screen.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
@@ -126,6 +127,17 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ),
+        if (user.isAdmin)
+          ListTile(
+            leading: const Icon(Icons.admin_panel_settings,
+                color: AppColors.accent),
+            title: const Text('Admin panel'),
+            trailing: const Icon(Icons.chevron_right, color: Colors.white70),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AdminScreen()),
+            ),
+          ),
         const SizedBox(height: 24),
         OutlinedButton.icon(
           onPressed: () => context.read<AuthProvider>().logout(),

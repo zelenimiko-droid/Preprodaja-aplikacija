@@ -16,4 +16,9 @@ class FavoritesProvider extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  void removeById(int id) {
+    _items.removeWhere((e) => e.id == id);
+    notifyListeners();
+  }
 }
