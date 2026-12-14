@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/listing.dart';
+import '../providers/auth_provider.dart';
 import '../providers/listings_provider.dart';
 import '../services/listing_service.dart';
 import '../theme/app_theme.dart';
@@ -57,6 +58,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     setState(() => _saving = true);
 
     final provider = context.read<ListingsProvider>();
+    final seller = context.read<AuthProvider>().user!.name;
     final listing = Listing(
       id: provider.nextId,
       title: _title.text.trim(),
@@ -65,7 +67,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       condition: _condition!,
       description: _description.text.trim(),
       city: _city.text.trim(),
-      sellerName: 'Ja',
+      sellerName: seller,
     );
     await provider.addListing(listing);
 

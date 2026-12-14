@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../widgets/login_required.dart';
 import 'home_screen.dart';
 import 'favorites_screen.dart';
 import 'create_listing_screen.dart';
@@ -17,7 +18,11 @@ class _MainShellState extends State<MainShell> {
   final _screens = const [
     HomeScreen(),
     FavoritesScreen(),
-    CreateListingScreen(),
+    LoginRequired(
+      title: 'Postavi oglas',
+      message: 'Samo registrovani korisnici mogu da postavljaju oglase',
+      child: CreateListingScreen(),
+    ),
     ProfileScreen(),
   ];
 
