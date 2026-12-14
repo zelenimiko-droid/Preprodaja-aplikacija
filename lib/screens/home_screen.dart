@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import '../models/listing.dart';
+import 'package:provider/provider.dart';
+import '../providers/listings_provider.dart';
 import '../services/listing_service.dart';
 import '../widgets/listing_card.dart';
 import '../theme/app_theme.dart';
@@ -13,12 +14,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _service = ListingService();
-  late final Future<List<Listing>> _future = _service.getListings();
   String? _selectedCategory;
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<ListingsProvider>();
+    final listings = _selectedCategory == null
+        ? provider.items
+        : provider.items.where((l) => l.category == _selectedCategory).toList();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Preprodaja')),
       body: Column(
@@ -34,50 +38,50 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          Expanded(
-            child: FutureBuilder<List<Listing>>(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.accent),
-                  );
-                }
-                if (snapshot.hasError) {
-                  return const Center(
-                      child: Text('Greška pri učitavanju oglasa'));
-                }
-                final all = snapshot.data!;
-                final listings = _selectedCategory == null
-                    ? all
-                    : all
-                        .where((l) => l.category == _selectedCategory)
-                        .toList();
-                return GridView.builder(
-                  padding: const EdgeInsets.all(12),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.75,
-                  ),
-                  itemCount: listings.length,
-                  itemBuilder: (context, i) => ListingCard(
-                    listing: listings[i],
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ListingDetailsScreen(listing: listings[i]),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+          Expanded(child: _buildContent(provider, listings)),
         ],
+      ),
+    );
+  }
+
+  Widget _buildContent(ListingsProvider provider, List listings) {
+    if (provider.loading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.accent),
+      );
+    }
+    if (provider.error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(provider.error!),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: provider.load,
+              child: const Text('Pokušaj ponovo'),
+            ),
+          ],
+        ),
+      );
+    }
+    return GridView.builder(
+      padding: const EdgeInsets.all(12),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.75,
+      ),
+      itemCount: listings.length,
+      itemBuilder: (context, i) => ListingCard(
+        listing: listings[i],
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ListingDetailsScreen(listing: listings[i]),
+          ),
+        ),
       ),
     );
   }

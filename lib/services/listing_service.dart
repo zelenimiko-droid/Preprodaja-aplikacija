@@ -15,6 +15,11 @@ class ListingService {
     return _mock;
   }
 
+  Future<Listing> createListing(Listing listing) async {
+    await Future.delayed(const Duration(milliseconds: 400));
+    return listing;
+  }
+
   static Listing _l(int id, String title, double price, String category,
           String condition, String city, String seller, String description) =>
       Listing(

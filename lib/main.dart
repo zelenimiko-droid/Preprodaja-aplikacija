@@ -1,13 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'providers/favorites_provider.dart';
+import 'providers/listings_provider.dart';
+import 'services/listing_service.dart';
 import 'theme/app_theme.dart';
 import 'screens/main_shell.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => FavoritesProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => FavoritesProvider()),
+        ChangeNotifierProvider(
+          create: (_) => ListingsProvider(ListingService()),
+        ),
+      ],
       child: const MyApp(),
     ),
   );
