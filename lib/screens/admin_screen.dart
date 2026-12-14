@@ -90,7 +90,7 @@ class AdminScreen extends StatelessWidget {
           Expanded(
             child: ListView.separated(
               itemCount: items.length,
-              separatorBuilder: (_, __) =>
+              separatorBuilder: (_, _) =>
                   const Divider(height: 1, color: Colors.white24),
               itemBuilder: (context, i) {
                 final l = items[i];
