@@ -1,50 +1,48 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import '../models/listing.dart';
+import '../providers/favorites_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/category_icon.dart';
 
-class ListingDetailsScreen extends StatefulWidget {
+class ListingDetailsScreen extends StatelessWidget {
   final Listing listing;
 
   const ListingDetailsScreen({super.key, required this.listing});
 
-  @override
-  State<ListingDetailsScreen> createState() => _ListingDetailsScreenState();
-}
-
-class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
-  bool _favorite = false;
-
-  void _toggleFavorite() {
-    setState(() => _favorite = !_favorite);
+  void _toggleFavorite(BuildContext context) {
+    final favorites = context.read<FavoritesProvider>();
+    favorites.toggle(listing);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          _favorite ? 'Oglas je dodat u praćene' : 'Oglas je uklonjen iz praćenih',
+          favorites.isFavorite(listing)
+              ? 'Oglas je dodat u praćene'
+              : 'Oglas je uklonjen iz praćenih',
         ),
         duration: const Duration(seconds: 1),
       ),
     );
   }
 
-  void _contactSeller() {
+  void _contactSeller(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Poruka za ${widget.listing.sellerName} biće dostupna uskoro'),
+        content: Text('Poruka za ${listing.sellerName} biće dostupna uskoro'),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final l = widget.listing;
+    final isFavorite = context.watch<FavoritesProvider>().isFavorite(listing);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detalji oglasa'),
         actions: [
           IconButton(
-            icon: Icon(_favorite ? Icons.favorite : Icons.favorite_border),
-            onPressed: _toggleFavorite,
+            icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+            onPressed: () => _toggleFavorite(context),
           ),
         ],
       ),
@@ -53,7 +51,7 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
           Container(
             height: 220,
             color: AppColors.surface,
-            child: Icon(categoryIcon(l.category),
+            child: Icon(categoryIcon(listing.category),
                 size: 100, color: AppColors.accent),
           ),
           Padding(
@@ -62,7 +60,7 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l.title,
+                  listing.title,
                   style: const TextStyle(
                     color: AppColors.text,
                     fontSize: 22,
@@ -71,7 +69,7 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${l.price.toStringAsFixed(0)} RSD',
+                  '${listing.price.toStringAsFixed(0)} RSD',
                   style: const TextStyle(
                     color: AppColors.accent,
                     fontSize: 24,
@@ -82,8 +80,8 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
                 Wrap(
                   spacing: 8,
                   children: [
-                    _infoChip(l.category),
-                    _infoChip(l.condition),
+                    _infoChip(listing.category),
+                    _infoChip(listing.condition),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -92,7 +90,7 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
                     const Icon(Icons.location_on_outlined,
                         color: AppColors.accent, size: 20),
                     const SizedBox(width: 4),
-                    Text(l.city,
+                    Text(listing.city,
                         style: const TextStyle(color: Colors.white70)),
                   ],
                 ),
@@ -107,7 +105,7 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l.description,
+                  listing.description,
                   style: const TextStyle(color: AppColors.text, height: 1.4),
                 ),
                 const Divider(height: 32, color: Colors.white24),
@@ -116,14 +114,14 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
                     CircleAvatar(
                       backgroundColor: AppColors.accent,
                       foregroundColor: Colors.black,
-                      child: Text(l.sellerName[0]),
+                      child: Text(listing.sellerName[0]),
                     ),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l.sellerName,
+                          listing.sellerName,
                           style: const TextStyle(
                             color: AppColors.text,
                             fontWeight: FontWeight.w600,
@@ -146,7 +144,7 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: FilledButton.icon(
-            onPressed: _contactSeller,
+            onPressed: () => _contactSeller(context),
             icon: const Icon(Icons.chat_bubble_outline),
             label: const Text('Kontaktiraj prodavca'),
             style: FilledButton.styleFrom(
